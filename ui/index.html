@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .result-item strong {
+            color: #667eea;
+        }
+
+        .short-url-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .short-url-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+        }
+
+        .copy-btn {
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 10px;
+            border-left: 5px solid #dc3545;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .api-status.online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .api-status.offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .qr-code {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .qr-code img {
+            max-width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="api-status offline" id="apiStatus">Checking API...</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🔗 URL Shortener</h1>
+            <p>Transform your long URLs into short, shareable links</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('shorten')">Shorten URL</button>
+            <button class="tab-btn" onclick="switchTab('stats')">Statistics</button>
+        </div>
+
+        <!-- Shorten URL Tab -->
+        <div id="shortenTab" class="tab-content active">
+            <div class="input-group">
+                <label for="longUrl">Enter your long URL</label>
+                <input type="url" id="longUrl" placeholder="https://www.example.com/very/long/url/path" required>
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="customAlias">Custom Alias (Optional)</label>
+                    <input type="text" id="customAlias" placeholder="my-link" maxlength="16">
+                </div>
+                <div class="input-group">
+                    <label for="expireDays">Expire After (Days)</label>
+                    <input type="number" id="expireDays" placeholder="Never" min="0" max="365" value="0">
+                </div>
+            </div>
+
+            <button class="btn" id="shortenBtn" onclick="shortenUrl()">🚀 Shorten URL</button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Creating your short URL...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="result" id="result">
+                <h3>✅ URL Shortened Successfully!</h3>
+                <div class="result-item">
+                    <strong>Short URL:</strong>
+                    <div class="short-url-box">
+                        <input type="text" id="shortUrl" readonly>
+                        <button class="copy-btn" onclick="copyUrl()">Copy</button>
+                    </div>
+                </div>
+                <div class="result-item">
+                    <strong>Short Code:</strong> <span id="shortCode"></span>
+                </div>
+                <div class="result-item">
+                    <strong>Original URL:</strong> <span id="originalUrl"></span>
+                </div>
+                <div class="result-item">
+                    <strong>Expires:</strong> <span id="expiresAt">Never</span>
+                </div>
+                <div class="qr-code" id="qrCode"></div>
+            </div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div id="statsTab" class="tab-content">
+            <div class="input-group">
+                <label for="statsCode">Enter short code</label>
+                <input type="text" id="statsCode" placeholder="abc123">
+            </div>
+
+            <button class="btn" onclick="getStats()">📊 Get Statistics</button>
+
+            <div class="result" id="statsResult" style="margin-top: 20px;">
+                <h3>📈 URL Statistics</h3>
+                <div class="result-item">
+                    <strong>Short Code:</strong> <span id="statCode"></span>
+                </div>
+                <div class="result-item">
+                    <strong>Total Clicks:</strong> <span id="statClicks"></span>
+                </div>
+                <div class="result-item">
+                    <strong>Created:</strong> <span id="statCreated"></span>
+                </div>
+                <div class="result-item">
+                    <strong>Last Clicked:</strong> <span id="statLastClicked"></span>
+                </div>
+                <div class="result-item">
+                    <strong>Original URL:</strong> <span id="statOriginalUrl"></span>
+                </div>
+            </div>
+
+            <div class="error" id="statsError"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+
+        // Check API status on load
+        window.onload = function() {
+            checkApiStatus();
+            setInterval(checkApiStatus, 30000); // Check every 30 seconds
+        };
+
+        function checkApiStatus() {
+            fetch(`${API_BASE_URL}/health/health`)
+                .then(response => response.json())
+                .then(data => {
+                    const statusEl = document.getElementById('apiStatus');
+                    if (data.status === 'healthy') {
+                        statusEl.textContent = '🟢 API Online';
+                        statusEl.className = 'api-status online';
+                    } else {
+                        statusEl.textContent = '🟡 API Issues';
+                        statusEl.className = 'api-status offline';
+                    }
+                })
+                .catch(() => {
+                    const statusEl = document.getElementById('apiStatus');
+                    statusEl.textContent = '🔴 API Offline';
+                    statusEl.className = 'api-status offline';
+                });
+        }
+
+        function switchTab(tab) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        async function shortenUrl() {
+            const longUrl = document.getElementById('longUrl').value;
+            const customAlias = document.getElementById('customAlias').value;
+            const expireDays = parseInt(document.getElementById('expireDays').value) || 0;
+
+            if (!longUrl) {
+                showError('Please enter a URL');
+                return;
+            }
+
+            // Hide previous results and errors
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('shortenBtn').disabled = true;
+
+            const data = { url: longUrl };
+            if (customAlias) data.custom_alias = customAlias;
+            if (expireDays > 0) data.expires_in_days = expireDays;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/shorten`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showResult(result);
+                } else {
+                    showError(result.detail || 'An error occurred');
+                }
+            } catch (error) {
+                showError('Cannot connect to API. Make sure the server is running.');
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('shortenBtn').disabled = false;
+            }
+        }
+
+        function showResult(result) {
+            document.getElementById('shortUrl').value = result.short_url;
+            document.getElementById('shortCode').textContent = result.short_code;
+            document.getElementById('originalUrl').textContent = result.original_url;
+            
+            if (result.expires_at) {
+                const expires = new Date(result.expires_at);
+                document.getElementById('expiresAt').textContent = expires.toLocaleString();
+            } else {
+                document.getElementById('expiresAt').textContent = 'Never';
+            }
+
+            // Generate QR code
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(result.short_url)}`;
+            document.getElementById('qrCode').innerHTML = `
+                <p><strong>QR Code:</strong></p>
+                <img src="${qrUrl}" alt="QR Code">
+            `;
+
+            document.getElementById('result').classList.add('show');
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('error');
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+
+        function copyUrl() {
+            const shortUrl = document.getElementById('shortUrl');
+            shortUrl.select();
+            document.execCommand('copy');
+            
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => {
+                btn.textContent = originalText;
+            }, 2000);
+        }
+
+        async function getStats() {
+            const code = document.getElementById('statsCode').value;
+            
+            if (!code) {
+                document.getElementById('statsError').textContent = 'Please enter a short code';
+                document.getElementById('statsError').classList.add('show');
+                return;
+            }
+
+            document.getElementById('statsError').classList.remove('show');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats/${code}`);
+                const result = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('statCode').textContent = result.short_code;
+                    document.getElementById('statClicks').textContent = result.clicks;
+                    document.getElementById('statCreated').textContent = new Date(result.created_at).toLocaleString();
+                    document.getElementById('statLastClicked').textContent = result.last_clicked_at 
+                        ? new Date(result.last_clicked_at).toLocaleString() 
+                        : 'Never';
+                    document.getElementById('statOriginalUrl').textContent = result.original_url;
+                    document.getElementById('statsResult').classList.add('show');
+                } else {
+                    document.getElementById('statsError').textContent = result.detail || 'Short URL not found';
+                    document.getElementById('statsError').classList.add('show');
+                    document.getElementById('statsResult').classList.remove('show');
+                }
+            } catch (error) {
+                document.getElementById('statsError').textContent = 'Cannot connect to API';
+                document.getElementById('statsError').classList.add('show');
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('longUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') shortenUrl();
+        });
+
+        document.getElementById('statsCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') getStats();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+{
+  "info": {
+    "_postman_id": "url-shortener-api-collection",
+    "name": "URL Shortener API",
+    "description": "Production-ready URL Shortener API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/health/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["health", "health"]
+        },
+        "description": "Check if API and services are healthy"
+      },
+      "response": []
+    },
+    {
+      "name": "Root",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": [""]
+        },
+        "description": "Get API information"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Short URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://www.google.com/search?q=fastapi+tutorial\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/shorten",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["shorten"]
+        },
+        "description": "Create a short URL from a long URL"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Short URL with Custom Alias",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://github.com/tiangolo/fastapi\",\n  \"custom_alias\": \"fastapi\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/shorten",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["shorten"]
+        },
+        "description": "Create a short URL with a custom alias"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Short URL with Expiration",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://example.com/temporary-link\",\n  \"expires_in_days\": 7\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/shorten",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["shorten"]
+        },
+        "description": "Create a short URL that expires after specified days"
+      },
+      "response": []
+    },
+    {
+      "name": "Redirect to Original URL",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/{{short_code}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["{{short_code}}"]
+        },
+        "description": "Redirect to the original URL using short code"
+      },
+      "response": []
+    },
+    {
+      "name": "Get URL Statistics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/stats/{{short_code}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["stats", "{{short_code}}"]
+        },
+        "description": "Get click statistics for a short URL"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "short_code",
+      "value": "abc123",
+      "type": "string"
+    }
+  ]
+}
